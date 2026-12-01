@@ -1,0 +1,40 @@
+name: Personal Data Guardian CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build C/C++ Scanner & DSA Engine
+        run: |
+          cd scanner
+          make
+
+      - name: Setup Node.js & Install Backend Dependencies
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          cd backend
+          npm ci
+
+      - name: Setup Python & Run AI/ML Unit Checks
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install -r ai_engine/requirements.txt
+          python ai_engine/train_model.py
+          python ai_engine/analyzer.py sample_vault
+
+      - name: Run End-to-End Test Suite
+        run: |
+          cd backend
+          npm test

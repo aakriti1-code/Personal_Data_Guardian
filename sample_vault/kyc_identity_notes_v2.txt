@@ -1,0 +1,8 @@
+CONFIDENTIAL KYC RECORD UPDATED
+Applicant: Aarav Sharma
+Aadhaar Number: 4991 1866 5246
+PAN Card: ABCDE1234F
+Phone: +91 9876543210
+Email: aarav.sharma@example.com
+Date of Birth: 1998-05-14
+Status: Verified

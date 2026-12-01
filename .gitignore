@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Compiled binaries & build artifacts
+scanner/build/*.exe
+scanner/build/*.o
+scanner/build/*.out
+
+# Environment & local databases
+.env
+backend/data/*.db
+backend/data/*.sqlite
+quarantine_vault/*
+!quarantine_vault/.gitkeep
+reports_output/*
+!reports_output/.gitkeep
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

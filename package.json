@@ -1,0 +1,12 @@
+{
+  "name": "personal-data-guardian",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal Data Guardian - Privacy Auditing & Sensitive Data Protection Platform",
+  "scripts": {
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "test": "npm --prefix backend test",
+    "install:backend": "npm --prefix backend install"
+  }
+}

@@ -1,0 +1,4 @@
+Data Structures and Algorithms Summary
+Topics: Hash Tables, Trie Prefix Trees, Inverted Index, QuickSort, Binary Heaps.
+Time complexity of QuickSort average case is O(n log n).
+This file contains no personal or sensitive user data.

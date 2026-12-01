@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Data Guardian — Security &amp; Privacy Dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- AUTH VIEW -->
+  <section id="authView" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand-header">
+        <div class="shield-badge">PDG</div>
+        <div>
+          <h1>Personal Data Guardian</h1>
+          <p class="subtitle">C/C++ DSA Scanner &bull; Python AI/ML &amp; OCR &bull; Node/Express &bull; MySQL</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tabLogin" class="tab-btn active" type="button">Login</button>
+        <button id="tabRegister" class="tab-btn" type="button">Register</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <label>Email or Username
+          <input id="loginIdentifier" type="text" placeholder="admin@pdg.local or user@pdg.local" required />
+        </label>
+        <label>Password
+          <input id="loginPassword" type="password" placeholder="Enter password" required />
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">Sign In to Security Dashboard</button>
+        <div class="demo-creds">
+          <span>Quick Demo:</span>
+          <button type="button" id="fillAdminBtn" class="btn btn-ghost btn-xs">Admin Demo</button>
+          <button type="button" id="fillUserBtn" class="btn btn-ghost btn-xs">User Demo</button>
+        </div>
+      </form>
+
+      <form id="registerForm" class="auth-form hidden">
+        <label>Username
+          <input id="regUsername" type="text" placeholder="e.g. rahul_sec" required />
+        </label>
+        <label>Email
+          <input id="regEmail" type="email" placeholder="you@example.com" required />
+        </label>
+        <label>Password (min 6 chars)
+          <input id="regPassword" type="password" minlength="6" placeholder="Create strong password" required />
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+      </form>
+
+      <div id="authError" class="alert alert-danger hidden"></div>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="shield-badge">PDG</div>
+        <div>
+          <strong>Data Guardian</strong>
+          <small id="dbBadge">Connecting...</small>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-section="overviewSection">Security Dashboard</button>
+        <button class="nav-item" data-section="filesSection">File List &amp; Findings</button>
+        <button class="nav-item" data-section="duplicatesSection">Duplicate &amp; Similar</button>
+        <button class="nav-item" data-section="quarantineSection">Quarantine Vault</button>
+        <button class="nav-item" data-section="monitorSection">Real-Time Monitor</button>
+        <button class="nav-item" data-section="reportsSection">History &amp; PDF Reports</button>
+        <button class="nav-item hidden" id="navAdminBtn" data-section="adminSection">Admin Dashboard</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <span id="currentUserName">User</span>
+          <span id="currentUserRole" class="role-tag">user</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-ghost btn-sm btn-full" type="button">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="scan-controls">
+          <input id="scanTargetInput" type="text" placeholder="Folder or file path (leave empty for sample_vault)" />
+          <select id="scanSortSelect" title="C++ QuickSort order">
+            <option value="risk">Sort: Risk (C++ QuickSort)</option>
+            <option value="size">Sort: Size</option>
+            <option value="name">Sort: Name</option>
+          </select>
+          <button id="scanNowBtn" class="btn btn-primary" type="button">Scan Now</button>
+          <label class="btn btn-secondary upload-label">
+            Upload &amp; Scan
+            <input id="uploadFileInput" type="file" hidden />
+          </label>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="enableDesktopNotifyBtn" class="btn btn-ghost btn-sm" type="button" title="Enable browser desktop alerts">Desktop Alerts</button>
+          <button id="notifyBellBtn" class="btn btn-ghost btn-sm" type="button">
+            Alerts <span id="unreadBadge" class="badge-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- SECURITY STATUS & WARNING MESSAGES BANNER -->
+      <div id="securityStatusBanner" class="status-banner status-safe">
+        <div class="status-left">
+          <span id="securityStatusPill" class="status-pill">STATUS: READY</span>
+          <span id="securityStatusText">Run a scan to evaluate file exposure and AI/ML sensitivity risks.</span>
+        </div>
+        <span id="scanMetaText" class="meta-text"></span>
+      </div>
+
+      <div id="warningMessagesBox" class="warning-box hidden"></div>
+
+      <!-- SECTION 1: OVERVIEW / DASHBOARD -->
+      <section id="overviewSection" class="page-section">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Files Scanned</span>
+            <strong id="kpiTotalFiles" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-danger">
+            <span class="kpi-label">Sensitive Files Flagged</span>
+            <strong id="kpiSensitiveFiles" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-warn">
+            <span class="kpi-label">Max / Avg Risk Score</span>
+            <strong id="kpiRiskScore" class="kpi-value">0 / 0</strong>
+          </div>
+          <div class="kpi-card kpi-info">
+            <span class="kpi-label">Duplicate Groups</span>
+            <strong id="kpiDuplicates" class="kpi-value">0</strong>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Risk Severity Breakdown</h3>
+              <span class="chip">Phase IV Risk Scorer</span>
+            </div>
+            <div id="severityBars" class="bars-container">
+              <p class="muted">No scan data yet. Click <strong>Scan Now</strong> to analyze files.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>C++ DSA Top-K Risky &amp; Inverted Index Search</h3>
+              <span class="chip">Trie + Max-Heap</span>
+            </div>
+            <div class="inline-form">
+              <input id="dsaSearchInput" type="text" placeholder="Search indexed keyword (e.g. aadhaar, password, cvv)" />
+              <button id="dsaSearchBtn" class="btn btn-secondary btn-sm" type="button">DSA Search</button>
+            </div>
+            <div id="dsaResultBox" class="dsa-box">
+              <p class="muted">Top risky files from C++ Max-Heap and Trie keyword matches appear here.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Live Notifications (Desktop &amp; Email Channels)</h3>
+            <button id="markAllReadBtn" class="btn btn-ghost btn-xs" type="button">Mark All Read</button>
+          </div>
+          <div id="notificationsFeed" class="feed-list"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: FILE LIST & FINDINGS -->
+      <section id="filesSection" class="page-section hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Scanned File List &amp; AI/ML Findings</h3>
+            <div class="inline-form">
+              <input id="fileFilterInput" type="text" placeholder="Filter by filename, category, keyword..." />
+              <select id="severityFilterSelect">
+                <option value="">All Severities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+                <option value="Safe">Safe</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th>Risk Score</th>
+                  <th>ML Classification</th>
+                  <th>Detected PII / Findings</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="filesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: DUPLICATE & SIMILAR FILES -->
+      <section id="duplicatesSection" class="page-section hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Duplicate &amp; Near-Duplicate Detection</h3>
+            <span class="chip">C++ Hash Table + SimHash</span>
+          </div>
+          <div id="duplicatesContainer"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: QUARANTINE VAULT -->
+      <section id="quarantineSection" class="page-section hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>File Quarantine Vault</h3>
+            <button id="refreshQuarantineBtn" class="btn btn-ghost btn-xs" type="button">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>File Name</th>
+                  <th>Original Path</th>
+                  <th>Risk</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="quarantineTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: REAL-TIME FOLDER MONITORING -->
+      <section id="monitorSection" class="page-section hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Real-Time Folder &amp; Downloads Monitoring</h3>
+            <button id="watchDownloadsBtn" class="btn btn-secondary btn-sm" type="button">Auto-Watch OS Downloads</button>
+          </div>
+          <div class="inline-form">
+            <input id="monitorFolderInput" type="text" placeholder="Absolute folder path to monitor in real time" />
+            <button id="addMonitorBtn" class="btn btn-primary btn-sm" type="button">Start Watching</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Watched Folder</th>
+                  <th>Type</th>
+                  <th>Live Watcher</th>
+                  <th>Last Event</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="monitorsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: SCAN HISTORY & PDF / PASSWORD-PROTECTED REPORTS -->
+      <section id="reportsSection" class="page-section hidden">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Export Security Report as PDF</h3>
+              <span class="chip">RC4-128 Encrypted PDF Supported</span>
+            </div>
+            <div class="form-stack">
+              <label>Scan Session
+                <select id="reportSessionSelect"></select>
+              </label>
+              <label>Optional Report Password (leave blank for standard PDF)
+                <input id="reportPasswordInput" type="password" placeholder="Enter password to lock PDF" />
+              </label>
+              <button id="exportPdfBtn" class="btn btn-primary" type="button">Generate &amp; Export PDF Report</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Generated Security Reports</h3>
+              <button id="refreshReportsBtn" class="btn btn-ghost btn-xs" type="button">Refresh</button>
+            </div>
+            <div id="reportsList" class="feed-list"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Scan History</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Target Path</th>
+                  <th>Trigger</th>
+                  <th>Files</th>
+                  <th>Sensitive</th>
+                  <th>Max Risk</th>
+                  <th>Time</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: ADMIN DASHBOARD -->
+      <section id="adminSection" class="page-section hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card"><span class="kpi-label">Registered Users</span><strong id="admUsers" class="kpi-value">0</strong></div>
+          <div class="kpi-card"><span class="kpi-label">Total Scan Sessions</span><strong id="admSessions" class="kpi-value">0</strong></div>
+          <div class="kpi-card kpi-danger"><span class="kpi-label">Sensitive Files Found</span><strong id="admSensitive" class="kpi-value">0</strong></div>
+          <div class="kpi-card kpi-warn"><span class="kpi-label">Quarantined / Watchers</span><strong id="admQuarantine" class="kpi-value">0 / 0</strong></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3>User Management</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3>Security Audit Logs</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Timestamp</th><th>User</th><th>Event</th><th>Severity</th><th>Message</th></tr>
+              </thead>
+              <tbody id="adminLogsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

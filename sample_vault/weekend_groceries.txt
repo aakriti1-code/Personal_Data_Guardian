@@ -1,0 +1,6 @@
+Grocery List:
+- Apples
+- Bananas
+- Milk
+- Whole wheat bread
+- Coffee beans
